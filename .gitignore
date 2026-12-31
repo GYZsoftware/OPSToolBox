@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+dist/
+artifacts/
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.userprefs
+*.sln.docstates
+
+# Test output
+TestResults/
+*.trx
+*.coverage
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
