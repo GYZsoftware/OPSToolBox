@@ -1,3 +1,4 @@
+using System;
 using OpsToolbox.Core;
 
 namespace OpsToolbox.Services
@@ -57,8 +58,10 @@ namespace OpsToolbox.Services
             CommandResult setResult = CommandRunner.RunSlmgr("/skms " + KmsHost);
             CommandResult atoResult = CommandRunner.RunSlmgr("/ato");
 
-            bool success = setResult.Success && atoResult.Success
-                && !HasError(setResult.Output) && !HasError(atoResult.Output);
+            // slmgr.vbs 的输出被管道重定向时，即使已成功打印结果，cscript 也可能以非 0
+            // 退出码（例如 0xC0000005）结束，所以不能只看 ExitCode。这里改为根据输出中的
+            // 明确成功标记判定结果，仅把启动失败/超时（CommandRunner 返回 -1）视为硬错误。
+            bool success = IsSkmsSuccess(setResult) && IsAtoSuccess(atoResult);
 
             // Only the raw slmgr output is shown; the unified dialog supplies the 成功/失败 header.
             string rawOutput = ((setResult.Output ?? string.Empty).Trim() + "\n\n" +
@@ -73,6 +76,25 @@ namespace OpsToolbox.Services
                 Success = success,
                 Message = rawOutput
             };
+        }
+
+        private static bool IsSkmsSuccess(CommandResult result)
+        {
+            if (result.ExitCode == -1) return false; // 进程未能启动或执行超时
+            string text = result.Output ?? string.Empty;
+            if (HasError(text)) return false;
+            return text.IndexOf("成功地设置", StringComparison.Ordinal) >= 0
+                || text.IndexOf("successfully set", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsAtoSuccess(CommandResult result)
+        {
+            if (result.ExitCode == -1) return false; // 进程未能启动或执行超时
+            string text = result.Output ?? string.Empty;
+            if (HasError(text)) return false;
+            return text.IndexOf("成功地激活", StringComparison.Ordinal) >= 0
+                || text.IndexOf("successfully activated", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("activated successfully", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static bool HasError(string text)

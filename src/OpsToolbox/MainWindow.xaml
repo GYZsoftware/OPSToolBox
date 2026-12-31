@@ -214,7 +214,7 @@
                     </Button>
 
                     <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="bios" Click="RunOperation_Click">
-                        <TextBlock Text="重启进入 BIOS" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="重启进入 UEFI BIOS" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </Button>
 
                 </WrapPanel>
