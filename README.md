@@ -1,7 +1,5 @@
 # OpsToolbox 运维工具箱
 
-<img src="src/OpsToolbox/Assets/logo.png" width="96" alt="OpsToolbox Logo" />
-
 参考「联想金钥匙 / Lenovo Quick Fix」思路设计的 **Windows 运维一键工具箱**（WPF / C# / .NET 8）。
 一个图形界面，主页 34 张功能卡片按「系统设置 / 软件安装 / 硬件维护」分组展示，卡片只保留标题（去除「安装」「打开」等动词）；全部操作以管理员身份运行，执行结果通过对话框告知（打开程序/文件夹类操作直接呈现结果，不额外弹窗）。
 
