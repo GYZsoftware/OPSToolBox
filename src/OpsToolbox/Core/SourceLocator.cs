@@ -249,7 +249,7 @@ namespace OpsToolbox.Core
             catch { /* ignore */ }
 
             // Last resort: bounded search, still on the application's own drive only.
-            return FindDirectoryBfs(appDrive, vendor, 4);
+            return FindDirectoryBfs(appDrive, vendor, 6);
         }
 
         private static string FindDirectoryBfs(string root, string folderName, int maxDepth)
