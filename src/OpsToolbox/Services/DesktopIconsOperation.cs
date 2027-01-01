@@ -1,14 +1,29 @@
+using System;
 using OpsToolbox.Core;
 
 namespace OpsToolbox.Services
 {
     /// <summary>
-    /// Shows the four requested desktop icons: This PC, Recycle Bin, User's Files, Network.
+    /// Shows the four requested desktop icons (This PC, Recycle Bin, User's Files, Network),
+    /// sorts desktop icons by item type (ascending), and enables automatic arrangement and
+    /// snap-to-grid.
     /// HideDesktopIcons values are 1 = hidden, 0 = shown.
     /// </summary>
     public sealed class DesktopIconsOperation : IOpsOperation
     {
         public string Name => "桌面图标设置";
+
+        private const string DesktopBagKey = @"Software\Microsoft\Windows\Shell\Bags\1\Desktop";
+
+        // FOLDERFLAGS values (shobjidl_core.h): FWF_AUTOARRANGE = 0x1, FWF_SNAPTOGRID = 0x4.
+        private const int FwfAutoArrange = 0x00000001;
+        private const int FwfSnapToGrid = 0x00000004;
+
+        // Desktop bag base flags (FWF_DESKTOP and other default desktop view flags),
+        // used only when the FFlags value does not exist yet.
+        private const int DefaultDesktopFlags = 0x40200220;
+
+        private static readonly byte[] SortByItemTypeAscending = BuildSortByItemType();
 
         private const string NewStartPanelKey =
             @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel";
@@ -32,6 +47,14 @@ namespace OpsToolbox.Services
                 RegistryHelper.SetDword("HKCU", ClassicStartMenuKey, guid, 0);
             }
 
+            // Keep all existing desktop view flags, then force Auto arrange + Snap to grid on.
+            int flags = RegistryHelper.GetDword("HKCU", DesktopBagKey, "FFlags") ?? DefaultDesktopFlags;
+            flags |= FwfAutoArrange | FwfSnapToGrid;
+            RegistryHelper.SetDword("HKCU", DesktopBagKey, "FFlags", flags);
+
+            // Persist "Sort by -> Item type" for the desktop folder view.
+            RegistryHelper.SetBinary("HKCU", DesktopBagKey, "Sort", SortByItemTypeAscending);
+
             CommandRunner.RestartExplorer();
 
             return new OperationResult
@@ -43,8 +66,28 @@ namespace OpsToolbox.Services
                     "  回收站\n" +
                     "  用户的文件\n" +
                     "  网络\n\n" +
+                    "桌面图标排序方式：项目类型（升序）\n" +
+                    "自动排列图标：已启用\n" +
+                    "将图标与网格对齐：已启用\n\n" +
                     "已重启资源管理器，设置立即生效。"
             };
+        }
+
+        /// <summary>
+        /// Shell bag "Sort" binary layout:
+        ///   16 zero bytes header, DWORD column count, then one SORTCOLUMN
+        ///   (PROPERTYKEY fmtid + pid, then SORTDIRECTION).
+        /// System.ItemTypeText = {B725F130-47EF-101A-A5F1-02608C9EEBAC}, PID 4; ascending = 1.
+        /// </summary>
+        private static byte[] BuildSortByItemType()
+        {
+            byte[] data = new byte[44];
+            BitConverter.GetBytes((uint)1).CopyTo(data, 16);
+            byte[] fmtid = new Guid("B725F130-47EF-101A-A5F1-02608C9EEBAC").ToByteArray();
+            Array.Copy(fmtid, 0, data, 20, 16);
+            BitConverter.GetBytes((uint)4).CopyTo(data, 36);
+            BitConverter.GetBytes((int)1).CopyTo(data, 40);
+            return data;
         }
     }
 }

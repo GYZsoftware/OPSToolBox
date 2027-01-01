@@ -27,6 +27,15 @@ namespace OpsToolbox.Core
             }
         }
 
+        public static void SetBinary(string hive, string subKey, string name, byte[] value)
+        {
+            using (var root = OpenRootKey(hive))
+            using (var sub = root.CreateSubKey(subKey))
+            {
+                sub.SetValue(name, value, RegistryValueKind.Binary);
+            }
+        }
+
         public static string GetString(string hive, string subKey, string name)
         {
             using (var root = OpenRootKey(hive))
