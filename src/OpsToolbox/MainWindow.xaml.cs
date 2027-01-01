@@ -20,6 +20,8 @@ namespace OpsToolbox
         private bool _busy;
         private DispatcherTimer _defaultBrowserWatch;
         private DateTime _defaultBrowserWatchStartedAt;
+        private DispatcherTimer _defaultPhotoViewerWatch;
+        private DateTime _defaultPhotoViewerWatchStartedAt;
 
         public MainWindow()
         {
@@ -194,6 +196,10 @@ namespace OpsToolbox
             {
                 OfferDefaultBrowser();
             }
+            else if (completed && tag == "photoviewer")
+            {
+                OfferPhotoViewerDefault();
+            }
         }
 
         private async Task HandleLocalSendAsync()
@@ -360,6 +366,7 @@ namespace OpsToolbox
             }
 
             StopDefaultBrowserWatch();
+            StopPhotoViewerWatch();
             _busy = true;
             SetContentEnabled(false);
             ForceRestartButton.Visibility = Visibility.Visible;
@@ -506,6 +513,94 @@ namespace OpsToolbox
             {
                 _defaultBrowserWatch.Stop();
                 _defaultBrowserWatch = null;
+            }
+        }
+
+        /// <summary>
+        /// Windows 10/11 protect per-extension UserChoice keys, so Photo Viewer is only
+        /// registered by the operation. Like the default-browser flow, offer to open the
+        /// Default Apps settings page and let the user pick Windows Photo Viewer there.
+        /// </summary>
+        private void OfferPhotoViewerDefault()
+        {
+            if (!PhotoViewerIntegration.IsAvailable())
+            {
+                return;
+            }
+
+            if (PhotoViewerIntegration.IsDefaultPhotoViewer())
+            {
+                StatusText.Text = "完成：系统自带图片查看器已是默认图片查看器。";
+                return;
+            }
+
+            var answer = MessageBox.Show(
+                this,
+                "系统自带的 Windows 照片查看器已启用。\n\n是否现在将它设为默认图片查看器？\n\n" +
+                "Windows 10/11 不允许程序静默接管默认图片查看器，接下来会打开系统「默认应用」设置页。\n" +
+                "请在页面中选择「Windows 照片查看器」作为默认图片查看器。",
+                "设置默认图片查看器",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question,
+                MessageBoxResult.Yes);
+
+            if (answer != MessageBoxResult.Yes)
+            {
+                StatusText.Text = "已启用系统自带图片查看器，未修改默认应用。";
+                return;
+            }
+
+            try
+            {
+                PhotoViewerSettingsResult opened = PhotoViewerIntegration.OpenDefaultAppsSettings();
+                StatusText.Text = opened.DeepLinked
+                    ? "已打开 Windows 照片查看器的默认应用设置页，请按页面提示设为默认。"
+                    : "已打开 Windows 默认应用设置页，请把默认图片查看器设为「Windows 照片查看器」。";
+                StartPhotoViewerWatch();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "失败\n\n无法打开 Windows 默认应用设置页：\n\n" + ex.Message +
+                    "\n\n请手动打开「设置 → 应用 → 默认应用」，把默认图片查看器设为「Windows 照片查看器」。",
+                    "设置默认图片查看器",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                StatusText.Text = "未能打开默认应用设置页。";
+            }
+        }
+
+        /// <summary>
+        /// Watches the main image associations for a few minutes after the settings page is
+        /// opened, and updates the status bar once Photo Viewer becomes the default.
+        /// </summary>
+        private void StartPhotoViewerWatch()
+        {
+            StopPhotoViewerWatch();
+            _defaultPhotoViewerWatchStartedAt = DateTime.UtcNow;
+            _defaultPhotoViewerWatch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _defaultPhotoViewerWatch.Tick += (s, e) =>
+            {
+                if (PhotoViewerIntegration.IsDefaultPhotoViewer())
+                {
+                    StopPhotoViewerWatch();
+                    StatusText.Text = "完成：Windows 照片查看器已设为默认图片查看器。";
+                }
+                else if ((DateTime.UtcNow - _defaultPhotoViewerWatchStartedAt).TotalMinutes >= 5)
+                {
+                    StopPhotoViewerWatch();
+                }
+            };
+            _defaultPhotoViewerWatch.Start();
+        }
+
+        private void StopPhotoViewerWatch()
+        {
+            if (_defaultPhotoViewerWatch != null)
+            {
+                _defaultPhotoViewerWatch.Stop();
+                _defaultPhotoViewerWatch = null;
             }
         }
 

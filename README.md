@@ -39,7 +39,7 @@
 | 7 | 默认输入法设为微软拼音 | `HKCU\Control Panel\International\User Profile\InputMethodOverride` 写入微软拼音 InputTip；若语言列表中缺少微软拼音，会尝试用系统 `International` 模块补全 | 新开窗口生效，个别应用需注销 |
 | 新增 | 微软拼音兼容模式 | `HKCU\Software\Policies\Microsoft\InputMethod\Settings\CHS\ConfigureImeVersion = 1`（同时写入 `HKCU\Software\Microsoft\InputMethod\Settings\CHS\EnableLegacyIME = 1`），即“使用以前版本的微软拼音输入法” | 注销或重启后生效 |
 | 8 | 关闭 SmartScreen | `Explorer\SmartScreenEnabled = "Off"`；策略 `EnableSmartScreen = 0`；Edge 的 `SmartScreenEnabled`、`SmartScreenPuaEnabled` 置 0 | 立即（Edge 需重启） |
-| 新增 | 系统自带图片查看器 | 注册系统自带的 Windows 照片查看器 `PhotoViewer.FileAssoc.Tiff`，写入 `Windows Photo Viewer\Capabilities\FileAssociations`，并为 `.jpg/.jpeg/.jpe/.jfif/.png/.bmp/.dib/.gif/.tif/.tiff/.ico/.tga` 写入带校验哈希的 `UserChoice` 默认关联 | 立即生效（通知资源管理器刷新） |
+| 新增 | 系统自带图片查看器 | 注册系统自带的 Windows 照片查看器 `PhotoViewer.FileAssoc.Tiff` 及 `Windows Photo Viewer\Capabilities\FileAssociations`（覆盖 `.jpg/.jpeg/.jpe/.jfif/.png/.bmp/.dib/.gif/.tif/.tiff/.ico/.tga`）；随后弹出确认框并打开系统「默认应用」设置页，由用户选择「Windows 照片查看器」并确认，流程与默认浏览器一致 | 用户在设置页确认后生效 |
 | 9 | 设备管理器 | `devmgmt.msc` | 打开窗口 |
 | 10 | 电子白板全家桶 | 点击后弹出**选择对话框**，含「希沃、海康、鸿合」三个按钮；选择后打开本程序所在磁盘的「软件安装包\<品牌>」文件夹 | 打开资源管理器 |
 | 11a | WPS 64位 | 递归遍历安装包目录下名称带 `WPS` 的 `.exe/.msi`，优先选择以 `WPS` 开头的安装包并用 Shell 打开；排除鸿合演示助手 `HiteWPSHelper.exe` | 打开安装向导 |
@@ -319,11 +319,11 @@ F:\软件安装包\
 ### 13. 重启进入 UEFI BIOS
 - 使用 `shutdown /r /fw /t 0`，**需要 UEFI 启动且固件提供“进入固件设置”启动项**；传统 Legacy 启动方式，或固件不支持的机型（如报错 203），会收到失败提示且不会重启，请开机时按 Del/F2（Lenovo 机型可试 F1）等热键进入 UEFI BIOS。
 
-### 14. 2.0.2 新增系统设置项
+### 14. 桌面图标设置 / 微软拼音兼容模式 / 旧版触摸键盘 / 系统自带图片查看器
 - 桌面图标设置：显示「计算机」「回收站」「用户的文件」「网络」四个桌面图标。回滚可在系统「桌面图标设置」中取消勾选，或把 `HideDesktopIcons\NewStartPanel` 下对应 GUID 值改为 `1` 后重启资源管理器。
 - 微软拼音兼容模式：写入 `ConfigureImeVersion = 1` 与 `EnableLegacyIME = 1`；注销或重启后生效。回滚：删除这两个值（或改为 `0`），再注销/重启。
 - 旧版触摸键盘：写入 `HKCU\Software\Microsoft\TabletTip\1.7\DisableNewKeyboardExperience = 1`，并结束 `TabTip.exe`、重启资源管理器。回滚：删除该值或改为 `0`。
-- 系统自带图片查看器：注册 `PhotoViewer.FileAssoc.Tiff`，并把 `.jpg/.jpeg/.jpe/.jfif/.png/.bmp/.dib/.gif/.tif/.tiff/.ico/.tga` 的 `UserChoice` 设为该 ProgID（内置 Windows 10 UserChoice 哈希算法，可覆盖已有默认程序）。回滚：在「设置 → 应用 → 默认应用」中改回其他图片查看器（如 WPS 图片、照片）。
+- 系统自带图片查看器：注册 `PhotoViewer.FileAssoc.Tiff` 与 `Capabilities\FileAssociations` 后，程序会弹出确认框并打开系统「默认应用」设置页，请在其中选择「Windows 照片查看器」并确认；程序会在 5 分钟内监视主要图片扩展名的 `UserChoice`，检测到后状态栏显示完成。Windows 10/11 对每个扩展名的 `UserChoice` 键有访问保护，程序不会也不能直接改写该键。回滚/更换：在「设置 → 应用 → 默认应用」中改回其他图片查看器（如 WPS 图片、照片）。
 
 ### 15. 执行中的「强制重启」按钮
 - 仅在任务执行期间显示于窗口右下角，点击后重启的是**本程序**，不是计算机。
@@ -349,8 +349,9 @@ F:\软件安装包\
 - 文件缺失错误流程实测：模拟缺失文件的操作后弹出原生 MessageBox——标题「错误」、红色错误图标、正文「文件缺失，请检查！」，操作返回失败，状态栏显示“失败”。
 - 图标实测：`app.ico` 含 16/20/24/32/40/48/64/128/256 九种尺寸（32 位透明），`ExtractAssociatedIcon` 可从编译后的 exe 中提取到新 Logo；主窗口、LocalSend 对话框、品牌选择对话框均成功从内嵌资源加载图标（128×128）。
 - 自定义标题栏实测：主窗口 `WindowStyle=None`，右上角三个按钮渲染正常；模拟点击最大化后 Win32 实际窗口矩形为 `(0,0)-(1920,1032)`，与当前显示器工作区一致，还原后恢复原位置与尺寸；最小化、还原、最大化图标切换均正常；四个自绘对话框（白板、打印机、LocalSend、关于）的标题条与关闭按钮渲染正常。
-- 关于对话框实测：版本号读取为 `版本 2.0.2`，作者 kut、主页、GitHub、Gitee、邮箱均正确显示且为可点击链接，并显示「采用 AI 辅助开发，使用deepseek-v4.1-flash + deepseek harness」；主窗口状态栏右下角「关于」按钮渲染正常。
-- 2.0.2 新增：桌面图标设置、旧版触摸键盘、微软拼音兼容模式、系统自带图片查看器；UserChoice 旧版哈希算法已用本机现有 WPS 关联哈希校验一致（`.jpg/.png/.gif/.tif` 全部匹配）。
+- 关于对话框实测：版本号读取为 `版本 2.0.3`，作者 kut、主页、GitHub、Gitee、邮箱均正确显示且为可点击链接，并显示「采用 AI 辅助开发，使用deepseek-v4.1-flash + deepseek harness」；主窗口状态栏右下角「关于」按钮渲染正常。
+- 2.0.2 新增：桌面图标设置、旧版触摸键盘、微软拼音兼容模式、系统自带图片查看器。
+- 2.0.3 修复：系统自带图片查看器不再直接改写受 Windows 保护的 `FileExts\...\UserChoice` 注册表项（原写法会报 Access denied），改为与默认浏览器相同的流程——注册并启用后弹出确认框、打开系统「默认应用」设置页由用户确认。
 - Chromium 静默安装实测成功（由界面按钮触发），安装版本 `159.0.8154.112`。
 - KMS 授权检测已实测：本机 `OEM:DM` 被判定为非 VL/VOL 并拒绝执行，未调用 `slmgr`；`Volume:GVLK`、`Volume:MAK`、`VOLUME_KMSCLIENT`/`VOLUME_MAK` 描述均判定为可执行。
 - 重启（含启动设置）、时间同步、SmartScreen、输入法等会修改本机活跃状态的系统级操作未在构建验证中主动执行，需在目标机器上以管理员身份使用。
