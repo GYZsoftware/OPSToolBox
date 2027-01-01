@@ -5,8 +5,8 @@ namespace OpsToolbox.Services
 {
     /// <summary>
     /// Shows the four requested desktop icons (This PC, Recycle Bin, User's Files, Network),
-    /// sorts desktop icons by item type (ascending), and enables automatic arrangement and
-    /// snap-to-grid.
+    /// sorts desktop icons by item type (ascending, which keeps This PC first), and enables
+    /// automatic arrangement and snap-to-grid.
     /// HideDesktopIcons values are 1 = hidden, 0 = shown.
     /// </summary>
     public sealed class DesktopIconsOperation : IOpsOperation
@@ -66,7 +66,7 @@ namespace OpsToolbox.Services
                     "  回收站\n" +
                     "  用户的文件\n" +
                     "  网络\n\n" +
-                    "桌面图标排序方式：项目类型（升序）\n" +
+                    "桌面图标排序方式：项目类型（升序，此电脑在前）\n" +
                     "自动排列图标：已启用\n" +
                     "将图标与网格对齐：已启用\n\n" +
                     "已重启资源管理器，设置立即生效。"
@@ -77,15 +77,17 @@ namespace OpsToolbox.Services
         /// Shell bag "Sort" binary layout:
         ///   16 zero bytes header, DWORD column count, then one SORTCOLUMN
         ///   (PROPERTYKEY fmtid + pid, then SORTDIRECTION).
-        /// System.ItemTypeText = {B725F130-47EF-101A-A5F1-02608C9EEBAC}, PID 4; ascending = 1.
+        /// System.ItemType = {28636AA6-953D-11D2-B5D6-00C04FD918D0}, PID 11; ascending = 1.
+        /// This is the native "Item type" sort used by the desktop context menu; ascending
+        /// order places "This PC" first.
         /// </summary>
         private static byte[] BuildSortByItemType()
         {
             byte[] data = new byte[44];
             BitConverter.GetBytes((uint)1).CopyTo(data, 16);
-            byte[] fmtid = new Guid("B725F130-47EF-101A-A5F1-02608C9EEBAC").ToByteArray();
+            byte[] fmtid = new Guid("28636AA6-953D-11D2-B5D6-00C04FD918D0").ToByteArray();
             Array.Copy(fmtid, 0, data, 20, 16);
-            BitConverter.GetBytes((uint)4).CopyTo(data, 36);
+            BitConverter.GetBytes((uint)11).CopyTo(data, 36);
             BitConverter.GetBytes((int)1).CopyTo(data, 40);
             return data;
         }

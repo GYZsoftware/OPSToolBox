@@ -30,7 +30,7 @@
 | 原有 | 禁用 IPv6 | `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters\DisabledComponents = 0xFF` | 重启生效 |
 | 1 | KMS 激活 | **先检测授权通道**：仅 VL/VOL 批量许可（`Volume:*` 或描述含 `VOLUME_KMSCLIENT`/`VOLUME_MAK`）才可执行；OEM / Retail / 无法识别时直接拒绝，不调用 `slmgr`。通过后执行 `cscript slmgr.vbs /skms kms.03k.org`，随后 `/ato`；结果框只显示 `slmgr` 原始输出 | 立即（需管理员） |
 | 2 | 任务栏时钟读秒 | `HKCU\...\Explorer\Advanced\ShowSecondsInSystemClock = 1` | 自动重启资源管理器 |
-| 新增 | 桌面图标设置 | 显示「计算机」「回收站」「用户的文件」「网络」四个桌面图标（`HideDesktopIcons\NewStartPanel` / `ClassicStartMenu` 对应 GUID 值设为 `0`）；写入 `Shell\Bags\1\Desktop\Sort`（`System.ItemTypeText`，升序）并将 `FFlags` 置位 `FWF_AUTOARRANGE(0x1) \| FWF_SNAPTOGRID(0x4)`，即排序方式“项目类型”、开启“自动排列图标”和“将图标与网格对齐” | 自动重启资源管理器 |
+| 新增 | 桌面图标设置 | 显示「计算机」「回收站」「用户的文件」「网络」四个桌面图标（`HideDesktopIcons\NewStartPanel` / `ClassicStartMenu` 对应 GUID 值设为 `0`）；写入 `Shell\Bags\1\Desktop\Sort`（`System.ItemType`，升序，此电脑强制在前）并将 `FFlags` 置位 `FWF_AUTOARRANGE(0x1) \| FWF_SNAPTOGRID(0x4)`，即排序方式“项目类型”、开启“自动排列图标”和“将图标与网格对齐” | 自动重启资源管理器 |
 | 3 | 复旦 NTP 时间同步 | 时间服务器 `ntp.fudan.edu.cn,0x8`；`w32tm /config` + `/resync`，并显示 `/query /status` | 立即 |
 | 4 | 关闭资讯与兴趣 | `TaskbarMn = 0`（Win10 资讯和兴趣）；同时 `TaskbarDa = 0`（Win11 小组件） | 自动重启资源管理器 |
 | 5 | 搜索栏改为图标 | `HKCU\...\Search\SearchboxTaskbarMode = 1` | 自动重启资源管理器 |
@@ -80,6 +80,7 @@
 - **自定义标题栏**：主窗口不使用系统标题栏；顶部蓝色标题区右上角提供最小化、最大化/还原、关闭按钮，支持拖动标题栏移动窗口、双击标题栏切换最大化。最大化时通过 `WM_GETMINMAXINFO` 适配当前显示器的工作区，不遮挡任务栏。电子白板、打印机驱动（品牌与驱动选择）、LocalSend、HarmonyOS Sans、关于对话框同样不使用系统标题栏，改为自定义标题条 + 关闭按钮。系统原生 MessageBox（确认框、结果框、文件缺失错误框）保持 Windows 原生外观。
 - **关于**：状态栏右下角固定提供「关于」按钮（任务执行期间禁用），点击弹出经典样式的关于对话框，显示软件版本、作者 kut、主页、GitHub、Gitee、邮箱；网址与邮箱为可点击链接。
 - 主页只保留标题，不显示图标与说明文字；卡片按「系统设置 / 软件安装 / 硬件维护」三组展示，宽屏下 5 列排布，窗口较窄时自动换行。
+- 主窗口初始化大小固定为 960×785，默认居中显示。
 - 「系统设置」按钮顺序为：禁用 IPv6、KMS 激活、复旦 NTP 时间同步、任务栏时钟读秒、桌面图标设置、触摸键盘/触摸板、旧版触摸键盘、微软拼音设为默认、微软拼音兼容模式、关闭资讯与兴趣、搜索栏改为图标、关闭 SmartScreen、系统自带图片查看器、个人数据转移、LocalSend、Dism++。
 - 「软件安装」按钮顺序为：火绒应用商店（第一个）、电子白板全家桶、WPS 64位、Chrome 64位、赫山教育云、7-Zip、运行库、HarmonyOS Sans。
 - 「硬件维护」按钮顺序为：设备管理器、系统信息、DxDiag、MSConfig、傲梅分区助手、冰点还原密码查看器、CPU-Z、BGInfo、海光芯片组驱动、英特尔驱动助理、360驱动大师、打印机驱动、重启进入安全模式、重启进入 UEFI BIOS。
@@ -320,7 +321,7 @@ F:\软件安装包\
 - 使用 `shutdown /r /fw /t 0`，**需要 UEFI 启动且固件提供“进入固件设置”启动项**；传统 Legacy 启动方式，或固件不支持的机型（如报错 203），会收到失败提示且不会重启，请开机时按 Del/F2（Lenovo 机型可试 F1）等热键进入 UEFI BIOS。
 
 ### 14. 桌面图标设置 / 微软拼音兼容模式 / 旧版触摸键盘 / 系统自带图片查看器
-- 桌面图标设置：显示「计算机」「回收站」「用户的文件」「网络」四个桌面图标，并将桌面排序设为“项目类型”（升序），同时开启“自动排列图标”和“将图标与网格对齐”（`HKCU\Software\Microsoft\Windows\Shell\Bags\1\Desktop` 的 `Sort` 二进制与 `FFlags` 位 `0x1|0x4`）。回滚：在系统「桌面图标设置」或桌面右键菜单中调整，或把 `HideDesktopIcons\NewStartPanel` 下对应 GUID 值改为 `1`、清除 `FFlags` 的 `0x1`/`0x4` 位并删除 `Sort` 值后重启资源管理器。
+- 桌面图标设置：显示「计算机」「回收站」「用户的文件」「网络」四个桌面图标，并将桌面排序设为“项目类型”（`System.ItemType` 升序，此电脑强制在前），同时开启“自动排列图标”和“将图标与网格对齐”（`HKCU\Software\Microsoft\Windows\Shell\Bags\1\Desktop` 的 `Sort` 二进制与 `FFlags` 位 `0x1|0x4`）。回滚：在系统「桌面图标设置」或桌面右键菜单中调整，或把 `HideDesktopIcons\NewStartPanel` 下对应 GUID 值改为 `1`、清除 `FFlags` 的 `0x1`/`0x4` 位并删除 `Sort` 值后重启资源管理器。
 - 微软拼音兼容模式：写入 `ConfigureImeVersion = 1` 与 `EnableLegacyIME = 1`；注销或重启后生效。回滚：删除这两个值（或改为 `0`），再注销/重启。
 - 旧版触摸键盘：写入 `HKCU\Software\Microsoft\TabletTip\1.7\DisableNewKeyboardExperience = 1`，并结束 `TabTip.exe`、重启资源管理器。回滚：删除该值或改为 `0`。
 - 系统自带图片查看器：注册 `PhotoViewer.FileAssoc.Tiff` 与 `Capabilities\FileAssociations` 后，程序会弹出确认框并打开系统「默认应用」设置页，请在其中选择「Windows 照片查看器」并确认；程序会在 5 分钟内监视主要图片扩展名的 `UserChoice`，检测到后状态栏显示完成。Windows 10/11 对每个扩展名的 `UserChoice` 键有访问保护，程序不会也不能直接改写该键。回滚/更换：在「设置 → 应用 → 默认应用」中改回其他图片查看器（如 WPS 图片、照片）。
@@ -349,10 +350,11 @@ F:\软件安装包\
 - 文件缺失错误流程实测：模拟缺失文件的操作后弹出原生 MessageBox——标题「错误」、红色错误图标、正文「文件缺失，请检查！」，操作返回失败，状态栏显示“失败”。
 - 图标实测：`app.ico` 含 16/20/24/32/40/48/64/128/256 九种尺寸（32 位透明），`ExtractAssociatedIcon` 可从编译后的 exe 中提取到新 Logo；主窗口、LocalSend 对话框、品牌选择对话框均成功从内嵌资源加载图标（128×128）。
 - 自定义标题栏实测：主窗口 `WindowStyle=None`，右上角三个按钮渲染正常；模拟点击最大化后 Win32 实际窗口矩形为 `(0,0)-(1920,1032)`，与当前显示器工作区一致，还原后恢复原位置与尺寸；最小化、还原、最大化图标切换均正常；四个自绘对话框（白板、打印机、LocalSend、关于）的标题条与关闭按钮渲染正常。
-- 关于对话框实测：版本号读取为 `版本 2.0.4`，作者 kut、主页、GitHub、Gitee、邮箱均正确显示且为可点击链接，并显示「采用 AI 辅助开发，使用deepseek-v4.1-flash + deepseek harness」；主窗口状态栏右下角「关于」按钮渲染正常。
+- 关于对话框实测：版本号读取为 `版本 2.0.5`，作者 kut、主页、GitHub、Gitee、邮箱均正确显示且为可点击链接，并显示「采用 AI 辅助开发，使用deepseek-v4.1-flash + deepseek harness」；主窗口状态栏右下角「关于」按钮渲染正常。
 - 2.0.2 新增：桌面图标设置、旧版触摸键盘、微软拼音兼容模式、系统自带图片查看器。
 - 2.0.3 修复：系统自带图片查看器不再直接改写受 Windows 保护的 `FileExts\...\UserChoice` 注册表项（原写法会报 Access denied），改为与默认浏览器相同的流程——注册并启用后弹出确认框、打开系统「默认应用」设置页由用户确认。
 - 2.0.4 增强“桌面图标设置”：额外将桌面排序方式设为“项目类型”，并启用“自动排列图标”“将图标与网格对齐”。
+- 2.0.5 修正：桌面排序改用原生 `System.ItemType`（GUID 28636AA6-953D-11D2-B5D6-00C04FD918D0，PID 11）升序，此电脑强制排在最前；主窗口初始化大小调整为 960×785。
 - Chromium 静默安装实测成功（由界面按钮触发），安装版本 `159.0.8154.112`。
 - KMS 授权检测已实测：本机 `OEM:DM` 被判定为非 VL/VOL 并拒绝执行，未调用 `slmgr`；`Volume:GVLK`、`Volume:MAK`、`VOLUME_KMSCLIENT`/`VOLUME_MAK` 描述均判定为可执行。
 - 重启（含启动设置）、时间同步、SmartScreen、输入法等会修改本机活跃状态的系统级操作未在构建验证中主动执行，需在目标机器上以管理员身份使用。
