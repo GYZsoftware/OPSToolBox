@@ -87,12 +87,24 @@
                         <TextBlock Text="任务栏时钟读秒" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </Button>
 
+                    <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="desktopicons" Click="RunOperation_Click">
+                        <TextBlock Text="桌面图标设置" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Button>
+
                     <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="touch" Click="RunOperation_Click">
                         <TextBlock Text="触摸键盘/触摸板" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </Button>
 
+                    <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="legacytouch" Click="RunOperation_Click">
+                        <TextBlock Text="旧版触摸键盘" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Button>
+
                     <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="ime" Click="RunOperation_Click">
                         <TextBlock Text="微软拼音设为默认" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Button>
+
+                    <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="pinyincompat" Click="RunOperation_Click">
+                        <TextBlock Text="微软拼音兼容模式" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </Button>
 
                     <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="news" Click="RunOperation_Click">
@@ -105,6 +117,10 @@
 
                     <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="smartscreen" Click="RunOperation_Click">
                         <TextBlock Text="关闭 SmartScreen" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Button>
+
+                    <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="photoviewer" Click="RunOperation_Click">
+                        <TextBlock Text="系统自带图片查看器" FontSize="15" FontWeight="SemiBold" Foreground="#1F2937" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </Button>
 
                     <Button Width="204" Height="64" Style="{StaticResource CardButtonStyle}" Tag="pft" Click="RunOperation_Click">

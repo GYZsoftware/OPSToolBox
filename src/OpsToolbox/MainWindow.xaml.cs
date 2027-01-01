@@ -521,12 +521,16 @@ namespace OpsToolbox
             {
                 case "ipv6": return new DisableIpv6Operation();
                 case "clock": return new ShowClockSecondsOperation();
+                case "desktopicons": return new DesktopIconsOperation();
                 case "news": return new DisableNewsAndInterestsOperation();
                 case "searchicon": return new SearchBoxToIconOperation();
                 case "ime": return new SetDefaultInputMethodOperation();
+                case "pinyincompat": return new MicrosoftPinyinCompatibilityOperation();
                 case "touch": return new EnableTouchFeaturesOperation();
+                case "legacytouch": return new LegacyTouchKeyboardOperation();
                 case "kms": return new KmsActivationOperation();
                 case "smartscreen": return new DisableSmartScreenOperation();
+                case "photoviewer": return new EnablePhotoViewerOperation();
                 case "timesync": return new TimeSyncOperation();
                 case "pft": return new LaunchToolOperation("个人数据转移", SourceLocator.FindPft);
                 case "dism": return new LaunchToolOperation("Dism++", SourceLocator.FindDismPlusPlus);
